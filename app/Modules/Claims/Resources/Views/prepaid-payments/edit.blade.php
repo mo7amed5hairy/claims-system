@@ -283,6 +283,15 @@
                     </div>
 
                     <div class="form-group">
+                        <label class="form-label"><i class="fa-solid fa-scale-balanced"></i> الفرق</label>
+                        <input type="number" step="0.01" name="difference" id="differenceAmount" class="form-control"
+                            value="{{ old('difference', $payment->difference) }}" readonly
+                            style="background: #fffbeb; font-weight: 600; color: #b45309;"
+                            title="الفرق = المبلغ بعد المراجعة - مبلغ التحصيل">
+                        @error('difference') <span class="error-message">{{ $message }}</span> @enderror
+                    </div>
+
+                    <div class="form-group">
                         <label class="form-label"><i class="fa-solid fa-minus-circle"></i> خصم / اشعار دائن</label>
                         <input type="number" step="0.01" name="deduction" class="form-control" value="{{ old('deduction', $payment->deduction) }}" min="0">
                         @error('deduction') <span class="error-message">{{ $message }}</span> @enderror
@@ -375,11 +384,6 @@
                             <label class="form-label" style="font-size: 8px;"><i class="fa-solid fa-coins"></i> المبلغ بعد المراجعة</label>
                             <input type="number" step="0.01" name="amount_after_review" id="amountAfterReview" class="form-control" value="{{ old('amount_after_review', $payment->amount_after_review) }}" min="0" style="font-size: 9px; padding: 2px 4px;">
                             @error('amount_after_review') <span class="error-message">{{ $message }}</span> @enderror
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" style="font-size: 8px;"><i class="fa-solid fa-scale-balanced"></i> الفرق</label>
-                            <input type="number" step="0.01" name="difference" id="differenceAmount" class="form-control" value="{{ old('difference', $payment->difference) }}" readonly style="background: #fffbeb; font-size: 9px; padding: 2px 4px;" title="الفرق = المبلغ بعد المراجعة - مبلغ التحصيل">
-                            @error('difference') <span class="error-message">{{ $message }}</span> @enderror
                         </div>
                     </div>
                     
