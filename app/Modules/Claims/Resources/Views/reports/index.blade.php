@@ -666,7 +666,11 @@
                             $rawAmt = $order->claim->claim_value ?? 0;
                             $rawRevAmt = $order->amount_after_review ?? 0;
                             $rawPayAmt = $order->amount ?? 0;
-                            $rawDiff = $rawRevAmt - $rawPayAmt;
+                            // From the day the "difference" column was added, use the
+                            // value stored on the payment order. Older rows fall back
+                            // to computing: amount_after_review - collected amount.
+                            $storedDiff = $order->difference ?? null;
+                            $rawDiff = $storedDiff !== null ? (float) $storedDiff : ($rawRevAmt - $rawPayAmt);
 
                             $year = $order->rendered_year;
                             $fullMonth = $order->rendered_month;

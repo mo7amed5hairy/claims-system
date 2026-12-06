@@ -482,6 +482,14 @@
                                     style="font-size: 9px; padding: 2px 4px;">
                                 @error('amount_after_review') <span class="error-message">{{ $message }}</span> @enderror
                             </div>
+                            <div class="form-group">
+                                <label class="form-label" style="font-size: 8px;"><i class="fa-solid fa-scale-balanced"></i> الفرق</label>
+                                <input type="number" step="0.01" name="difference" id="differenceAmount"
+                                    class="form-control" value="{{ old('difference') }}" readonly
+                                    style="background: #fffbeb; font-size: 9px; padding: 2px 4px;"
+                                    title="الفرق = المبلغ بعد المراجعة - مبلغ التحصيل">
+                                @error('difference') <span class="error-message">{{ $message }}</span> @enderror
+                            </div>
                         </div>
 
                         {{-- Hidden fields to store claim data --}}
@@ -1153,23 +1161,38 @@
                 });
             }
 
-            // Auto-calculate amount_after_review = amount - (amount * deduction%) - (amount * taxes%)
+            // Suggest amount_after_review only when empty; never overwrite a value
+            // the user already entered (each field keeps its own independent value)
             function autoCalcAmountAfterReview() {
+                const field = $('#amountAfterReview');
+                const current = field.val();
+                if (current !== '' && parseFloat(current) > 0) {
+                    updateDifference();
+                    return;
+                }
                 const amount = parseFloat($('input[name="amount"]').val()) || 0;
                 const deduction = parseFloat($('input[name="deduction"]').val()) || 0;
                 const taxes = parseFloat($('input[name="taxes"]').val()) || 0;
                 if (amount > 0) {
                     const net = amount - (amount * deduction / 100) - (amount * taxes / 100);
-                    $('#amountAfterReview').val(Math.max(0, net.toFixed(2)));
+                    field.val(Math.max(0, net.toFixed(2)));
                 }
+                updateDifference();
             }
 
-            // Recalculate when amount, deduction, or taxes change
-            $('input[name="amount"], input[name="deduction"], input[name="taxes"]').on('input', function () {
-                if ($('#claimDetailsSection').is(':visible')) {
-                    autoCalcAmountAfterReview();
-                }
+            // Difference = amount_after_review - amount (collected)
+            function updateDifference() {
+                const afterReview = parseFloat($('#amountAfterReview').val()) || 0;
+                const collected = parseFloat($('input[name="amount"]').val()) || 0;
+                $('#differenceAmount').val((afterReview - collected).toFixed(2));
+            }
+
+            // Keep amount_after_review independent; only refresh the derived difference
+            $('input[name="amount"], input[name="deduction"], input[name="taxes"], #amountAfterReview').on('input change', function () {
+                updateDifference();
             });
+
+            updateDifference();
 
             // Electronic Invoice Search Functionality - Auto search on input
             const electronicInvoiceInput = $('#electronicInvoiceInput');

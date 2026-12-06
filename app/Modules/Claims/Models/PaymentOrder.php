@@ -33,6 +33,7 @@ class PaymentOrder extends Model
         'taxes',
         'invoice_count_after_review',
         'amount_after_review',
+        'difference',
         'due_date',
         'payer_entity_id',
         'payee_hospital_id',
@@ -54,6 +55,7 @@ class PaymentOrder extends Model
         'deduction' => 'decimal:2',
         'taxes' => 'decimal:2',
         'amount_after_review' => 'decimal:2',
+        'difference' => 'decimal:2',
         'attachments' => 'array',
     ];
 

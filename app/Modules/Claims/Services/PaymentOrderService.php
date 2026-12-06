@@ -23,6 +23,8 @@ class PaymentOrderService
      */
     public function createPaymentOrder(array $data)
     {
+        $data = $this->withCalculatedDifference($data);
+
         $paymentOrder = $this->paymentOrderRepository->create($data);
 
         // Update claim status based on identifiers available
@@ -82,16 +84,40 @@ class PaymentOrderService
     }
 
     /**
+     * Compute the payment order difference:
+     * difference = amount_after_review - amount (collected amount)
+     *
+     * Each field keeps its own independent value; difference is only a
+     * derived/read-only value that is persisted for reporting.
+     */
+    protected function withCalculatedDifference(array $data, $existing = null): array
+    {
+        $afterReview = array_key_exists('amount_after_review', $data)
+            ? $data['amount_after_review']
+            : ($existing->amount_after_review ?? null);
+
+        $collected = array_key_exists('amount', $data)
+            ? $data['amount']
+            : ($existing->amount ?? null);
+
+        $data['difference'] = round(((float) ($afterReview ?? 0)) - ((float) ($collected ?? 0)), 2);
+
+        return $data;
+    }
+
+    /**
      * Update a payment order
      */
     public function updatePaymentOrder($orderId, array $data, $model = null)
     {
         if ($model) {
             $oldOrder = $model;
+            $data = $this->withCalculatedDifference($data, $model);
             $model->update($data);
             $paymentOrder = $model->fresh();
         } else {
             $oldOrder = $this->paymentOrderRepository->find($orderId);
+            $data = $this->withCalculatedDifference($data, $oldOrder);
             $paymentOrder = $this->paymentOrderRepository->update($orderId, $data);
         }
 
