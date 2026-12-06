@@ -29,12 +29,12 @@
                             style: 'background: #198754 !important; color: white; border: none; padding: 5px 15px; border-radius: 4px; font-family: Cairo; margin-bottom: 10px; cursor: pointer;'
                         },
                         exportOptions: {
-                            columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+                            columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
                             format: {
                                 body: function(data, row, column, node) {
                                     var text = data;
                                     if (typeof text === 'string') {
-                                        if (column === 6 || column === 7 || column === 8) {
+                                        if (column === 6 || column === 7 || column === 8 || column === 9 || column === 10) {
                                             text = text.replace(' ج.م', '');
                                         }
                                         var temp = document.createElement('div');
@@ -144,6 +144,7 @@
                     <th>خصم / اشعار دائن</th>
                     <th>ضرائب</th>
                     <th>المبلغ بعد الخصم</th>
+                    <th>الفرق</th>
                     <th>تاريخ الاستحقاق</th>
                     <th>الجهة</th>
                     <th>المرفقات</th>
@@ -202,8 +203,13 @@
                         <td style="color: #ef4444; font-weight: 600;">{{ $order->taxes ? number_format($order->taxes, 2) . ' ج.م' : '-' }}</td>
                         @php
                             $netAmt = max(0, $order->amount - ($order->amount * ($order->deduction ?? 0) / 100) - ($order->amount * ($order->taxes ?? 0) / 100));
+                            // الفرق = المبلغ بعد المراجعة - مبلغ التحصيل (القيمة المخزّنة، مع احتياطى للصفوف القديمة)
+                            $diffVal = $order->difference !== null
+                                ? (float) $order->difference
+                                : ((float) ($order->amount_after_review ?? 0) - (float) ($order->amount ?? 0));
                         @endphp
                         <td style="color: #6366f1; font-weight: 600;">{{ number_format($netAmt, 2) }} ج.م</td>
+                        <td style="color: {{ $diffVal > 0 ? '#ef4444' : ($diffVal < 0 ? '#10b981' : '#64748b') }}; font-weight: 600;">{{ number_format($diffVal, 2) }} ج.م</td>
                         <td>{{ $order->due_date->format('Y-m-d') }}</td>
                         <td>
                             <div style="font-weight:800;font-size:12px;">
